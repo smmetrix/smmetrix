@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMMETRIX — Автоматическое продвижение в социальных сетях</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#050508;--bg2:#0a0a10;--bg3:#101018;--brd:#1a1a26;--txt:#c8c8d8;--dim:#5e5e74;--ac:#6d5dfc;--ach:#8577ff;--acg:rgba(109,93,252,.11);--wh:#ededf4;--r:16px;--e:cubic-bezier(.22,1,.36,1)}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--ac);color:var(--wh)}
+h1,h2,h3,h4{color:var(--wh);font-weight:650;line-height:1.18}
+.grad{background:linear-gradient(135deg,var(--ach),#a78bfa,var(--ac));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.container{max-width:1120px;margin:0 auto;padding:0 24px;position:relative;z-index:2}
+section{padding:100px 0;position:relative}
+.sl{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ac);margin-bottom:14px}
+.sl::before{content:'';width:20px;height:1px;background:var(--ac)}
+.st{font-size:clamp(1.8rem,4.2vw,2.6rem);margin-bottom:20px}
+.sd{max-width:560px;color:var(--dim);font-size:1.05rem}
+
+/* Progress */
+.scroll-bar{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--ac),var(--ach));z-index:200;width:0;pointer-events:none}
+
+/* Nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 0;background:rgba(5,5,8,.7);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,255,255,.04);transition:padding .4s var(--e)}
+nav.scrolled{padding:8px 0;background:rgba(5,5,8,.92)}
+nav .container{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:1.3rem;font-weight:800;letter-spacing:.05em;color:var(--wh);text-decoration:none}
+.logo b{color:var(--ac)}
+.nav-l{display:flex;align-items:center;gap:26px;list-style:none}
+.nav-l a{color:var(--dim);text-decoration:none;font-size:.86rem;font-weight:500;transition:color .3s}
+.nav-l a:hover{color:var(--wh)}
+.nav-c{padding:8px 18px!important;border-radius:10px;background:var(--ac);color:var(--wh)!important;font-weight:600}
+.nav-c:hover{background:var(--ach);box-shadow:0 6px 20px rgba(109,93,252,.35)}
+.burger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+.burger span{display:block;width:22px;height:2px;background:var(--txt);border-radius:2px;transition:.3s var(--e);transform-origin:center}
+.burger.on span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.on span:nth-child(2){opacity:0}
+.burger.on span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* Hero */
+.hero{min-height:100vh;display:flex;align-items:center;padding-top:80px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+.orb-a{width:500px;height:500px;background:rgba(109,93,252,.1);top:-100px;right:-100px;animation:of 9s ease-in-out infinite}
+.orb-b{width:350px;height:350px;background:rgba(139,92,246,.06);bottom:-60px;left:-80px;animation:of 12s ease-in-out infinite reverse}
+@keyframes of{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(20px,-25px) scale(1.05)}}
+.hero-c{position:relative;z-index:2;max-width:720px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px 6px 10px;border-radius:50px;background:var(--acg);border:1px solid rgba(109,93,252,.18);font-size:.78rem;font-weight:600;color:var(--ach);margin-bottom:28px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ac);animation:pd 2s ease-in-out infinite}
+@keyframes pd{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.6)}}
+.hero h1{font-size:clamp(2.4rem,6.5vw,4.2rem);letter-spacing:-.03em;margin-bottom:24px}
+.cursor-b{display:inline-block;width:3px;height:.85em;background:var(--ac);margin-left:4px;vertical-align:text-bottom;animation:bl 1s step-end infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:0}}
+.hero-c>p{font-size:1.15rem;color:var(--dim);max-width:540px;margin-bottom:40px}
+.btns{display:flex;flex-wrap:wrap;gap:14px}
+.b{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:12px;font-size:.95rem;font-weight:600;text-decoration:none;transition:all .4s var(--e);border:none;cursor:pointer;position:relative;overflow:hidden}
+.b1{background:linear-gradient(135deg,#6d5dfc,#8b5cf6);color:var(--wh);box-shadow:0 4px 24px rgba(109,93,252,.25)}
+.b1:hover{transform:translateY(-3px);box-shadow:0 14px 44px rgba(109,93,252,.4)}
+.b2{background:var(--ac);color:var(--wh)}
+.b2:hover{background:var(--ach);transform:translateY(-3px);box-shadow:0 10px 36px rgba(109,93,252,.3)}
+.b3{background:transparent;color:var(--txt);border:1px solid var(--brd)}
+.b3:hover{border-color:var(--ac);color:var(--wh);transform:translateY(-3px)}
+.ti{width:18px;height:18px;fill:currentColor;flex-shrink:0}
+
+/* Ticker */
+.tick{overflow:hidden;border-top:1px solid var(--brd);border-bottom:1px solid var(--brd);padding:16px 0;background:rgba(10,10,16,.5)}
+.tick-in{display:flex;gap:40px;animation:tk 40s linear infinite;width:max-content}
+.tick-in span{font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);white-space:nowrap;display:flex;align-items:center;gap:40px}
+.tick-in span::after{content:'';width:4px;height:4px;border-radius:50%;background:var(--ac);opacity:.35}
+@keyframes tk{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* About / Terminal */
+.about{background:var(--bg)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;margin-top:48px}
+.term{background:#0b0b13;border:1px solid var(--brd);border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.term-bar{display:flex;align-items:center;gap:7px;padding:12px 16px;background:rgba(255,255,255,.025);border-bottom:1px solid var(--brd)}
+.term-d{width:10px;height:10px;border-radius:50%}
+.term-d:nth-child(1){background:#ff5f57}.term-d:nth-child(2){background:#ffbd2e}.term-d:nth-child(3){background:#28ca41}
+.term-bar span{flex:1;text-align:center;font-size:.72rem;color:var(--dim);letter-spacing:.06em}
+.term-body{padding:20px;font-family:'SF Mono','Fira Code',Consolas,monospace;font-size:.82rem;line-height:1.9;min-height:260px;color:var(--dim)}
+.ta{color:var(--ach)}.tg{color:#28ca41}.tw{color:var(--wh)}.td{color:#3a3a50}
+.tl{opacity:0;transform:translateX(-8px);transition:opacity .5s var(--e),transform .5s var(--e)}
+.tl.on{opacity:1;transform:none}
+.at p{color:var(--dim);font-size:1.05rem;margin-bottom:16px}
+.at strong{color:var(--wh);font-weight:600}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.stat{padding:30px 20px;background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);text-align:center;transition:all .4s var(--e)}
+.stat:hover{border-color:rgba(109,93,252,.2);transform:translateY(-4px);box-shadow:0 12px 36px rgba(0,0,0,.3)}
+.stat-n{font-size:1.9rem;font-weight:800;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.stat-l{font-size:.82rem;color:var(--dim)}
+
+/* How */
+.how{background:var(--bg2)}
+.how-g{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
+.step{padding:36px 24px;background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r);text-align:center;transition:all .4s var(--e)}
+.step:hover{border-color:rgba(109,93,252,.25);transform:translateY(-5px);box-shadow:0 16px 48px rgba(0,0,0,.3)}
+.step-n{width:48px;height:48px;border-radius:50%;background:var(--acg);border:1px solid rgba(109,93,252,.2);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:1rem;font-weight:800;color:var(--ac);transition:all .4s var(--e)}
+.step:hover .step-n{background:var(--ac);color:var(--wh);box-shadow:0 0 20px rgba(109,93,252,.4)}
+.step h3{font-size:1.1rem;margin-bottom:10px}
+.step p{color:var(--dim);font-size:.92rem}
+
+/* Services */
+.svc{background:var(--bg)}
+.svc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;margin-top:48px}
+.card{padding:34px 26px;background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);transition:all .4s var(--e);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:0;transition:opacity .4s var(--e)}
+.card:hover{border-color:rgba(109,93,252,.2);transform:translateY(-5px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.card:hover::before{opacity:1}
+.card-i{width:46px;height:46px;border-radius:12px;background:var(--acg);border:1px solid rgba(109,93,252,.12);display:flex;align-items:center;justify-content:center;margin-bottom:20px;transition:all .4s var(--e)}
+.card:hover .card-i{background:rgba(109,93,252,.2);transform:scale(1.06)}
+.card-i svg{width:22px;height:22px;stroke:var(--ac);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card h3{font-size:1.1rem;margin-bottom:10px}
+.card p{color:var(--dim);font-size:.92rem;line-height:1.6}
+.card-p{display:inline-block;margin-top:14px;padding:5px 14px;border-radius:8px;background:rgba(109,93,252,.08);font-size:.78rem;font-weight:700;color:var(--ac)}
+
+/* Platforms */
+.plat{background:var(--bg2)}
+.plat-g{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px;justify-content:center}
+.pb{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:10px;background:var(--bg3);border:1px solid var(--brd);font-size:.82rem;font-weight:600;color:var(--txt);transition:all .35s var(--e)}
+.pb:hover{border-color:var(--ac);color:var(--wh);transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.plat-big{margin-top:28px;text-align:center}
+.plat-big-n{font-size:3.8rem;font-weight:800;font-variant-numeric:tabular-nums}
+.plat-big-l{font-size:1rem;color:var(--dim);margin-top:-4px}
+
+/* Calc */
+.calc{background:var(--bg)}
+.calc-box{max-width:580px;margin:48px auto 0;padding:40px;background:var(--bg2);border:1px solid var(--brd);border-radius:20px;position:relative;overflow:hidden}
+.calc-box::before{content:'';position:absolute;top:-1px;left:20%;right:20%;height:2px;background:linear-gradient(90deg,transparent,var(--ac),transparent)}
+.cr{margin-bottom:22px}
+.cr label{display:block;font-size:.8rem;font-weight:600;color:var(--dim);margin-bottom:8px;letter-spacing:.05em;text-transform:uppercase}
+.cr label strong{color:var(--ach);font-size:.9rem}
+.csel{width:100%;padding:12px 16px;border-radius:10px;border:1px solid var(--brd);background:var(--bg3);color:var(--wh);font-size:.95rem;font-family:inherit;outline:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235e5e74' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;transition:border-color .3s}
+.csel:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(109,93,252,.12)}
+.csel option{background:var(--bg3)}
+.crng{width:100%;height:4px;border-radius:4px;background:var(--brd);outline:none;-webkit-appearance:none;cursor:pointer}
+.crng::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ac);box-shadow:0 0 14px rgba(109,93,252,.45);cursor:pointer}
+.crng::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--ac);border:none;box-shadow:0 0 14px rgba(109,93,252,.45)}
+.cres{padding:22px;border-radius:14px;background:var(--acg);border:1px solid rgba(109,93,252,.15);text-align:center;margin-top:8px}
+.cres-p{font-size:2.2rem;font-weight:800;font-variant-numeric:tabular-nums}
+.cres-l{font-size:.82rem;color:var(--dim);margin-top:4px}
+.cgo{display:block;width:100%;margin-top:18px;padding:14px;border-radius:12px;background:linear-gradient(135deg,#6d5dfc,#8b5cf6);color:var(--wh);font-size:.95rem;font-weight:700;text-align:center;text-decoration:none;transition:all .4s var(--e);box-shadow:0 4px 24px rgba(109,93,252,.25)}
+.cgo:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(109,93,252,.4)}
+
+/* Advantages */
+.adv{background:var(--bg2)}
+.adv-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin-top:48px}
+.adv-c{padding:30px 24px;border-radius:var(--r);background:var(--bg3);border:1px solid var(--brd);transition:all .4s var(--e)}
+.adv-c:hover{border-color:rgba(109,93,252,.2);transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.adv-n{font-size:.75rem;font-weight:800;color:var(--ac);margin-bottom:14px;letter-spacing:.06em}
+.adv-c h4{font-size:1.05rem;margin-bottom:8px}
+.adv-c p{color:var(--dim);font-size:.9rem}
+
+/* CTA */
+.cta{padding:100px 0;background:var(--bg);position:relative;overflow:hidden}
+.cta>.orb{width:500px;height:500px;background:rgba(109,93,252,.06);top:50%;left:50%;transform:translate(-50%,-50%);animation:of 10s ease-in-out infinite}
+.cta-box{max-width:700px;margin:0 auto;text-align:center;padding:64px 44px;border-radius:24px;background:linear-gradient(160deg,var(--bg3),var(--bg));border:1px solid var(--brd);position:relative;overflow:hidden;z-index:2}
+.cta-box::before{content:'';position:absolute;top:-1px;left:15%;right:15%;height:2px;background:linear-gradient(90deg,transparent,var(--ac),transparent)}
+.cta-box h2{font-size:clamp(1.5rem,3.5vw,2.1rem);margin-bottom:16px}
+.cta-box p{color:var(--dim);font-size:1.05rem;margin-bottom:36px}
+.cta-box .btns{justify-content:center}
+
+/* Footer */
+footer{padding:40px 0 28px;border-top:1px solid var(--brd);background:var(--bg2)}
+.f-in{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.f-copy{font-size:.82rem;color:var(--dim)}
+.f-links{display:flex;gap:24px}
+.f-links a{color:var(--dim);text-decoration:none;font-size:.82rem;transition:color .3s}
+.f-links a:hover{color:var(--wh)}
+.f-bot{text-align:center;padding-top:18px;margin-top:18px;border-top:1px solid var(--brd);font-size:.72rem;color:var(--dim);opacity:.4}
+
+/* Back top */
+.btt{position:fixed;bottom:24px;right:24px;width:42px;height:42px;border-radius:12px;background:var(--bg3);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;z-index:90;cursor:pointer;opacity:0;transform:translateY(20px);transition:all .4s var(--e);text-decoration:none}
+.btt.show{opacity:1;transform:translateY(0)}
+.btt:hover{background:var(--ac);border-color:var(--ac);transform:translateY(-3px)}
+.btt svg{width:16px;height:16px;stroke:var(--txt);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btt:hover svg{stroke:var(--wh)}
+
+/* Responsive */
+@media(max-width:960px){.about-grid{grid-template-columns:1fr;gap:36px}.how-g{grid-template-columns:1fr}}
+@media(max-width:768px){.nav-l{display:none}.burger{display:flex}.nav-l.open{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:rgba(5,5,8,.97);backdrop-filter:blur(24px);padding:24px;gap:20px;border-bottom:1px solid var(--brd)}.nav-l.open .nav-c{text-align:center;padding:12px 18px!important}}
+@media(max-width:540px){section{padding:72px 0}.hero h1{font-size:2rem}.btns{flex-direction:column}.stats{grid-template-columns:1fr}.calc-box{padding:28px 20px}.cta-box{padding:44px 24px}.f-in{flex-direction:column;text-align:center}.b{padding:13px 22px;font-size:.88rem}.pb{font-size:.74rem;padding:6px 12px}}
+</style>
+</head>
+<body>
+
+<div class="scroll-bar" id="sp"></div>
+<a href="#" class="btt" id="btt"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></a>
+
+<nav id="nav">
+  <div class="container">
+    <a href="#" class="logo">SM<b>METRIX</b></a>
+    <ul class="nav-l" id="nl">
+      <li><a href="#about">О боте</a></li>
+      <li><a href="#how">Как работает</a></li>
+      <li><a href="#svc">Услуги</a></li>
+      <li><a href="#plat">Платформы</a></li>
+      <li><a href="#calc">Калькулятор</a></li>
+      <li><a href="https://t.me/Smmetrix_bot" target="_blank" class="nav-c">Запустить бота</a></li>
+    </ul>
+    <button class="burger" id="bur" aria-label="Меню"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"><div class="orb orb-a"></div><div class="orb orb-b"></div></div>
+  <div class="container">
+    <div class="hero-c">
+      <div class="badge"><span class="dot"></span>Telegram-бот для продвижения</div>
+      <h1>Продвижение<br>в соцсетях —<br><span class="grad" id="typed"></span><span class="cursor-b"></span></h1>
+      <p>SMMETRIX — Telegram-бот, который продвигает ваши аккаунты в 24+ социальных сетях. Подписчики, лайки, просмотры — в пару нажатий.</p>
+      <div class="btns">
+        <a href="https://t.me/Smmetrix_bot" target="_blank" class="b b1"><svg class="ti" viewBox="0 0 24 24"><path d="M21.2 4.4L2.9 11.2c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8.4 0 .6-.2.8-.4l2.3-2.3 4.7 3.5c.9.5 1.5.2 1.7-.8L22.8 5.6c.3-1.3-.5-1.8-1.6-1.2z"/></svg>Запустить бота</a>
+        <a href="https://t.me/smmetrix" target="_blank" class="b b2"><svg class="ti" viewBox="0 0 24 24"><path d="M21.2 4.4L2.9 11.2c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8.4 0 .6-.2.8-.4l2.3-2.3 4.7 3.5c.9.5 1.5.2 1.7-.8L22.8 5.6c.3-1.3-.5-1.8-1.6-1.2z"/></svg>Наш канал</a>
+        <a href="https://t.me/ceometrix" target="_blank" class="b b3">Связаться с создателем</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="tick"><div class="tick-in">
+  <span>Instagram</span><span>Telegram</span><span>YouTube</span><span>TikTok</span><span>VK</span><span>Twitter / X</span><span>Facebook</span><span>Twitch</span><span>Spotify</span><span>Discord</span><span>Pinterest</span><span>LinkedIn</span><span>24+ соцсетей</span>
+  <span>Instagram</span><span>Telegram</span><span>YouTube</span><span>TikTok</span><span>VK</span><span>Twitter / X</span><span>Facebook</span><span>Twitch</span><span>Spotify</span><span>Discord</span><span>Pinterest</span><span>LinkedIn</span><span>24+ соцсетей</span>
+</div></div>
+
+<section class="about" id="about">
+  <div class="container">
+    <span class="sl">О проекте</span>
+    <h2 class="st">Бот, который делает продвижение <span class="grad">простым</span></h2>
+    <div class="about-grid">
+      <div>
+        <div class="term">
+          <div class="term-bar"><div class="term-d"></div><div class="term-d"></div><div class="term-d"></div><span>smmetrix_bot</span></div>
+          <div class="term-body" id="tb">
+            <div class="tl"><span class="td">$</span> <span class="tw">smmetrix</span> --start</div>
+            <div class="tl"><span class="tg">&#10003;</span> Бот запущен. Добро пожаловать.</div>
+            <div class="tl">&nbsp;</div>
+            <div class="tl"><span class="td">$</span> <span class="tw">select</span> --platform instagram</div>
+            <div class="tl"><span class="td">$</span> <span class="tw">select</span> --type подписчики</div>
+            <div class="tl"><span class="td">$</span> <span class="tw">set</span> --count 1000</div>
+            <div class="tl">&nbsp;</div>
+            <div class="tl"><span class="ta">&#9656; Стоимость:</span> <span class="tw">69 &#8381;</span></div>
+            <div class="tl"><span class="ta">&#9656; Скорость:</span> <span class="tw">~500/час</span></div>
+            <div class="tl">&nbsp;</div>
+            <div class="tl"><span class="td">$</span> <span class="tw">confirm</span> --pay</div>
+            <div class="tl"><span class="tg">&#10003;</span> Заказ создан. Выполнение начато.</div>
+          </div>
+        </div>
+      </div>
+      <div class="at">
+        <p><strong>SMMETRIX</strong> — это Telegram-бот для автоматического продвижения в социальных сетях. Никаких сложных панелей, регистраций на сторонних сервисах и непонятных интерфейсов.</p>
+        <p>Вы просто открываете бота, выбираете нужную услугу — подписчики, лайки, просмотры или комментарии — указываете ссылку и количество. Всё остальное бот делает сам.</p>
+        <p>Поддерживаем <strong>24+ социальные сети и платформы</strong>. Оплата прямо внутри бота — быстро, прозрачно, без посредников.</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-n grad" data-to="24" data-suf="+">0</div><div class="stat-l">Социальных сетей</div></div>
+      <div class="stat"><div class="stat-n grad" data-to="30" data-suf=" сек">0</div><div class="stat-l">Среднее время старта</div></div>
+      <div class="stat"><div class="stat-n grad">24/7</div><div class="stat-l">Бот работает всегда</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="container">
+    <div style="text-align:center"><span class="sl">Как это работает</span><h2 class="st">Три шага — и <span class="grad">готово</span></h2><p class="sd" style="margin:0 auto">Весь процесс занимает меньше минуты.</p></div>
+    <div class="how-g">
+      <div class="step"><div class="step-n">1</div><h3>Откройте бота</h3><p>Перейдите в Telegram и запустите @Smmetrix_bot. Никаких регистраций — бот готов к работе сразу.</p></div>
+      <div class="step"><div class="step-n">2</div><h3>Выберите услугу</h3><p>Укажите платформу, тип продвижения и количество. Бот покажет цену и сроки.</p></div>
+      <div class="step"><div class="step-n">3</div><h3>Получите результат</h3><p>Оплатите заказ внутри бота. Выполнение начнётся автоматически.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="svc" id="svc">
+  <div class="container">
+    <span class="sl">Услуги</span>
+    <h2 class="st">Что умеет <span class="grad">бот</span></h2>
+    <p class="sd">Полный набор инструментов для роста вашего присутствия в соцсетях.</p>
+    <div class="svc-g">
+      <div class="card"><div class="card-i"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><h3>Подписчики</h3><p>Наращивание базы подписчиков. Плавная накрутка, имитирующая органический рост.</p><span class="card-p">от 49 &#8381; / 1 000</span></div>
+      <div class="card"><div class="card-i"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><h3>Лайки</h3><p>Быстрые лайки на посты, Reels, видео. Повышают охваты и помогают попасть в рекомендации.</p><span class="card-p">от 29 &#8381; / 1 000</span></div>
+      <div class="card"><div class="card-i"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Просмотры</h3><p>Просмотры для видео, Stories, Reels. Увеличивают социальное доказательство.</p><span class="card-p">от 1 &#8381; / 1 000</span></div>
+      <div class="card"><div class="card-i"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><h3>Комментарии</h3><p>Живые комментарии под публикации. Повышают вовлечённость и доверие аудитории.</p><span class="card-p">от 249 &#8381; / 1 000</span></div>
+      <div class="card"><div class="card-i"><svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></div><h3>Репосты и сохранения</h3><p>Ключевые метрики для алгоритмов рекомендаций.</p><span class="card-p">от 4 &#8381; / 1 000</span></div>
+      <div class="card"><div class="card-i"><svg viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg></div><h3>Комплексное продвижение</h3><p>Пакетные решения: подписчики + лайки + просмотры. Выгоднее и мощнее.</p><span class="card-p">Индивидуальный расчёт</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="plat" id="plat">
+  <div class="container">
+    <div style="text-align:center"><span class="sl">Платформы</span><h2 class="st">Поддерживаем <span class="grad">24+ соцсети</span></h2><p class="sd" style="margin:0 auto">Все популярные и нишевые платформы в одном боте.</p></div>
+    <div class="plat-g">
+      <span class="pb">Instagram</span><span class="pb">Telegram</span><span class="pb">YouTube</span><span class="pb">TikTok</span><span class="pb">VK</span><span class="pb">Twitter / X</span><span class="pb">Facebook</span><span class="pb">Twitch</span><span class="pb">Spotify</span><span class="pb">Discord</span><span class="pb">Pinterest</span><span class="pb">LinkedIn</span><span class="pb">Snapchat</span><span class="pb">Threads</span><span class="pb">SoundCloud</span><span class="pb">Likee</span><span class="pb">Reddit</span><span class="pb">Clubhouse</span><span class="pb">Rumble</span><span class="pb">Kick</span><span class="pb">Trovo</span><span class="pb">Apple Music</span><span class="pb">Deezer</span><span class="pb">OK.ru</span>
+    </div>
+    <div class="plat-big"><div class="plat-big-n grad" data-to="24" data-suf="+">0</div><div class="plat-big-l">платформ доступно в боте</div></div>
+  </div>
+</section>
+
+<section class="calc" id="calc">
+  <div class="container">
+    <div style="text-align:center"><span class="sl">Калькулятор</span><h2 class="st">Рассчитайте <span class="grad">стоимость</span></h2><p class="sd" style="margin:0 auto">Примерная цена — точная стоимость в боте.</p></div>
+    <div class="calc-box">
+      <div class="cr"><label>Платформа</label><select class="csel" id="cP"><option value="instagram">Instagram</option><option value="telegram">Telegram</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="vk">VK</option><option value="twitter">Twitter / X</option><option value="facebook">Facebook</option><option value="twitch">Twitch</option><option value="spotify">Spotify</option></select></div>
+      <div class="cr"><label>Тип услуги</label><select class="csel" id="cT"><option value="f">Подписчики</option><option value="l">Лайки</option><option value="v">Просмотры</option><option value="c">Комментарии</option><option value="r">Репосты</option></select></div>
+      <div class="cr"><label>Количество: <strong id="cV">1 000</strong></label><input type="range" class="crng" id="cC" min="100" max="50000" step="100" value="1000"></div>
+      <div class="cres"><div class="cres-p grad" id="cPr">69 &#8381;</div><div class="cres-l">примерная стоимость</div></div>
+      <a href="https://t.me/Smmetrix_bot" target="_blank" class="cgo">Заказать в боте</a>
+    </div>
+  </div>
+</section>
+
+<section class="adv" id="adv">
+  <div class="container">
+    <span class="sl">Преимущества</span>
+    <h2 class="st">Почему именно <span class="grad">SMMETRIX</span></h2>
+    <div class="adv-g">
+      <div class="adv-c"><div class="adv-n">01</div><h4>Всё внутри Telegram</h4><p>Выбор услуги, оплата и отслеживание — прямо в чате с ботом.</p></div>
+      <div class="adv-c"><div class="adv-n">02</div><h4>Мгновенный старт</h4><p>Выполнение начинается в течение 30 секунд после оплаты.</p></div>
+      <div class="adv-c"><div class="adv-n">03</div><h4>Честные цены</h4><p>Прозрачное ценообразование без скрытых комиссий.</p></div>
+      <div class="adv-c"><div class="adv-n">04</div><h4>24 соцсети</h4><p>От Instagram и TikTok до Spotify, Twitch и Kick — всё в одном боте.</p></div>
+      <div class="adv-c"><div class="adv-n">05</div><h4>Безопасность</h4><p>Плавная накрутка, имитирующая органический рост.</p></div>
+      <div class="adv-c"><div class="adv-n">06</div><h4>Гарантия</h4><p>Каждый заказ отслеживается. Не выполнено — возврат средств.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="orb" style="position:absolute"></div>
+  <div class="container">
+    <div class="cta-box">
+      <h2>Готовы начать<br><span class="grad">продвижение?</span></h2>
+      <p>Запустите бота — первый результат уже через минуту.</p>
+      <div class="btns">
+        <a href="https://t.me/Smmetrix_bot" target="_blank" class="b b1"><svg class="ti" viewBox="0 0 24 24"><path d="M21.2 4.4L2.9 11.2c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8.4 0 .6-.2.8-.4l2.3-2.3 4.7 3.5c.9.5 1.5.2 1.7-.8L22.8 5.6c.3-1.3-.5-1.8-1.6-1.2z"/></svg>Запустить бота</a>
+        <a href="https://t.me/smmetrix" target="_blank" class="b b2"><svg class="ti" viewBox="0 0 24 24"><path d="M21.2 4.4L2.9 11.2c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8.4 0 .6-.2.8-.4l2.3-2.3 4.7 3.5c.9.5 1.5.2 1.7-.8L22.8 5.6c.3-1.3-.5-1.8-1.6-1.2z"/></svg>Наш канал</a>
+        <a href="https://t.me/ceometrix" target="_blank" class="b b3">Связаться с создателем</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="f-in">
+      <div class="f-copy">SMMETRIX &copy; 2026</div>
+      <div class="f-links"><a href="https://t.me/Smmetrix_bot" target="_blank">Бот</a><a href="https://t.me/smmetrix" target="_blank">Канал</a><a href="https://t.me/ceometrix" target="_blank">Создатель</a></div>
+    </div>
+    <div class="f-bot">Сервис автоматического продвижения в социальных сетях</div>
+  </div>
+</footer>
+
+<script>
+/* Typed */
+var te=document.getElementById('typed'),ws=['автоматически','быстро','без рисков','через Telegram','в 24 соцсетях'],wi=0,ci=0,dl=false;
+function tl(){var w=ws[wi];if(!dl){te.textContent=w.slice(0,++ci);if(ci===w.length){dl=true;setTimeout(tl,2200);return}setTimeout(tl,75+Math.random()*40)}else{te.textContent=w.slice(0,--ci);if(ci===0){dl=false;wi=(wi+1)%ws.length;setTimeout(tl,400);return}setTimeout(tl,35)}}
+tl();
+
+/* Nav scroll */
+var nv=document.getElementById('nav');
+window.addEventListener('scroll',function(){nv.classList.toggle('scrolled',scrollY>50)},{passive:true});
+
+/* Burger */
+var bu=document.getElementById('bur'),nls=document.getElementById('nl');
+bu.addEventListener('click',function(){nls.classList.toggle('open');bu.classList.toggle('on')});
+var nla=nls.querySelectorAll('a');for(var i=0;i<nla.length;i++)nla[i].addEventListener('click',function(){nls.classList.remove('open');bu.classList.remove('on')});
+
+/* Scroll progress */
+var sbar=document.getElementById('sp');
+window.addEventListener('scroll',function(){sbar.style.width=(scrollY/(document.documentElement.scrollHeight-innerHeight)*100)+'%'},{passive:true});
+
+/* Back top */
+var btt=document.getElementById('btt');
+window.addEventListener('scroll',function(){btt.classList.toggle('show',scrollY>600)},{passive:true});
+
+/* Terminal typing */
+var tlines=document.querySelectorAll('#tb .tl');
+var tobs=new IntersectionObserver(function(e){e.forEach(function(en){if(!en.isIntersecting)return;for(var i=0;i<tlines.length;i++)(function(j){setTimeout(function(){tlines[j].classList.add('on')},j*250)})(i);tobs.unobserve(en.target)})},{threshold:.2});
+tobs.observe(document.getElementById('tb'));
+
+/* Count-up */
+function countUp(el){
+  var target=parseInt(el.getAttribute('data-to'));
+  var suf=el.getAttribute('data-suf')||'';
+  if(!target)return;
+  var dur=1400,start=0,prev=0;
+  function step(ts){
+    if(!start)start=ts;
+    var p=Math.min((ts-start)/dur,1);
+    var eased=1-Math.pow(1-p,3);
+    var cur=Math.round(eased*target);
+    if(cur!==prev){el.textContent=cur+suf;prev=cur}
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+var cels=document.querySelectorAll('[data-to]');
+var cobs=new IntersectionObserver(function(entries){
+  entries.forEach(function(en){if(!en.isIntersecting)return;countUp(en.target);cobs.unobserve(en.target)});
+},{threshold:.5});
+for(var i=0;i<cels.length;i++)cobs.observe(cels[i]);
+
+/* Calculator */
+var rates={
+  instagram:{f:.069,l:.039,v:.001,c:.270,r:.004},
+  telegram:{f:.049,l:.029,v:.002,c:.249,r:.035},
+  youtube:{f:.949,l:.120,v:.035,c:.699,r:.100},
+  tiktok:{f:.149,l:.079,v:.0005,c:.435,r:.050},
+  vk:{f:.150,l:.119,v:.035,c:.249,r:.149},
+  twitter:{f:.120,l:.069,v:.010,c:.350,r:.069},
+  facebook:{f:.200,l:.089,v:.015,c:.400,r:.080},
+  twitch:{f:.250,l:.100,v:.020,c:.500,r:.100},
+  spotify:{f:.110,l:.080,v:.017,c:.300,r:.060}
+};
+var cPl=document.getElementById('cP'),cTy=document.getElementById('cT'),cCo=document.getElementById('cC'),cVa=document.getElementById('cV'),cPri=document.getElementById('cPr');
+function uc(){
+  var n=parseInt(cCo.value);
+  cVa.textContent=n.toLocaleString('ru-RU');
+  var r=(rates[cPl.value]||rates.instagram)[cTy.value]||.1;
+  var price=Math.max(1,Math.round(n*r));
+  cPri.innerHTML=price.toLocaleString('ru-RU')+' \u20BD';
+  var pct=(n-100)/(50000-100)*100;
+  cCo.style.background='linear-gradient(90deg,var(--ac) '+pct+'%,var(--brd) '+pct+'%)';
+}
+cPl.addEventListener('change',uc);cTy.addEventListener('change',uc);cCo.addEventListener('input',uc);uc();
+</script>
+</body>
+</html>
